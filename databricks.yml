@@ -1,0 +1,50 @@
+bundle:
+  name: dynamic-dispatch
+
+sync:
+  include:
+    - dist/**
+  exclude:
+    - node_modules
+    - lakebase_serving_poc
+    - package.json
+    - package-lock.json
+    - src/app/frontend
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog for demo tables and model
+    default: demos
+  schema:
+    description: Schema for dispatch demo assets
+    default: dynamic_dispatch
+  lakebase_instance:
+    description: Lakebase provisioned instance name
+    default: solver-lakebase-poc
+  endpoint_name:
+    description: Model Serving endpoint name
+    default: dispatch-solver
+  app_name:
+    description: Databricks App name (max 26 chars)
+    default: dispatch-tower-dev
+  lakebase_host:
+    description: Lakebase read-write DNS hostname for pipeline sink
+    default: ep-morning-tree-d8xklub4.database.us-east-2.cloud.databricks.com
+
+targets:
+  dev:
+    default: true
+    mode: development
+    workspace:
+      host: https://fe-vm-vdm-classic-1rkyo7.cloud.databricks.com
+      profile: DEFAULT
+    variables:
+      catalog: demos
+      schema: dynamic_dispatch
+      lakebase_instance: solver-lakebase-poc
+      endpoint_name: dispatch-solver
+      app_name: dispatch-tower-dev
+      lakebase_host: ep-morning-tree-d8xklub4.database.us-east-2.cloud.databricks.com

@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+node_modules/
+dist/
+.dispatch_state.json
+lakebase_serving_poc/.poc_state.json
+lakebase_serving_poc/.venv/
+.env
+*.egg-info/
+.pytest_cache/
+tsconfig.app.tsbuildinfo
+.databricks/bundle/**/terraform/
+.databricks/bundle/**/sync-snapshots/

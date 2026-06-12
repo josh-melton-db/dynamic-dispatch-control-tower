@@ -1,0 +1,8 @@
+# Pinned to what was validated end-to-end on 2026-06-07.
+# NOTE: build the venv with a Python that includes the stdlib _lzma module
+# (python.org / Homebrew builds do; some pyenv builds omit it and break mlflow).
+databricks-sdk==0.114.0
+mlflow>=2.22.0
+psycopg2-binary
+pandas
+boto3            # required by mlflow to upload model artifacts to S3-backed UC
