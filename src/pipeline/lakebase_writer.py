@@ -163,5 +163,9 @@ class LakebaseTelemetryWriter:
                         "UPDATE public.pickup_requests SET status='completed' WHERE pickup_id=%s",
                         (pickup_id,),
                     )
+                    cur.execute(
+                        "UPDATE public.delivery_requests SET status='completed', completed_at=COALESCE(completed_at, now()) WHERE delivery_id=%s",
+                        (pickup_id,),
+                    )
         self._conn.commit()
         cur.close()

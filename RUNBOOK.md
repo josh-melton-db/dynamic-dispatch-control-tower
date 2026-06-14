@@ -22,6 +22,7 @@ databricks bundle run dispatch_setup
 ```
 
 This creates UC bronze tables, provisions the solver service principal + secret scope, seeds Lakebase with 50 trucks, and grants the solver SP `SELECT` on operational tables.
+It also runs a setup-time batch CVRP to initialize optimized scheduled delivery routes in Lakebase.
 
 ## 3. Deploy the solver endpoint
 
@@ -62,7 +63,7 @@ Set `LAKEBASE_HOST` in `app.yaml` env to the Lakebase DNS host.
 
 1. Open the Databricks App URL.
 2. Trucks animate as the simulator + pipeline refresh Lakebase every few seconds.
-3. Click the map to stage a pickup → **Assign Pickup**.
+3. Click the map to queue one or more pickups.
 4. App calls Model Serving → commits optimistic `UPDATE` on `truck_routes`.
 5. Next simulator tick reads the new route; truck diverts on the map.
 

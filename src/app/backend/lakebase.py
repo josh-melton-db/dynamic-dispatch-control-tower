@@ -59,7 +59,7 @@ def fetch_state() -> dict[str, Any]:
         cur.execute(
             """
             SELECT l.truck_id, l.lat, l.lon, l.heading, l.speed_mph,
-                   s.current_hex, s.remaining_capacity, r.route_array::text, r.version
+                   s.current_hex, s.total_capacity, s.remaining_capacity, r.route_array::text, r.version
             FROM public.truck_locations l
             JOIN public.truck_state s ON s.truck_id = l.truck_id
             JOIN public.truck_routes r ON r.truck_id = l.truck_id
@@ -75,9 +75,10 @@ def fetch_state() -> dict[str, Any]:
                 "heading": row[3],
                 "speed_mph": row[4],
                 "current_hex": row[5],
-                "remaining_capacity": row[6],
-                "route_array": json.loads(row[7]) if row[7] else [],
-                "version": row[8],
+                "total_capacity": row[6],
+                "remaining_capacity": row[7],
+                "route_array": json.loads(row[8]) if row[8] else [],
+                "version": row[9],
             })
         cur.execute(
             "SELECT pickup_id, lat, lon, size_units, status, assigned_truck_id FROM public.pickup_requests ORDER BY created_at DESC LIMIT 100"
@@ -128,17 +129,6 @@ def commit_pickup_assignment(
         )
         if cur.rowcount == 0:
             raise ValueError("version_conflict")
-
-        cur.execute(
-            """
-            UPDATE public.truck_state
-            SET remaining_capacity = remaining_capacity - %s
-            WHERE truck_id = %s AND remaining_capacity >= %s
-            """,
-            (size_units, truck_id, size_units),
-        )
-        if cur.rowcount == 0:
-            raise ValueError("capacity_conflict")
 
         cur.execute(
             """

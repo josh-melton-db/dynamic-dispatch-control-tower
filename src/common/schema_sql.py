@@ -13,10 +13,12 @@ CREATE TABLE IF NOT EXISTS public.truck_locations (
 CREATE TABLE IF NOT EXISTS public.truck_state (
     truck_id           INT PRIMARY KEY,
     current_hex        TEXT NOT NULL,
+    total_capacity     INT NOT NULL DEFAULT 12,
     remaining_capacity INT NOT NULL,
     shift_ends_at      TIMESTAMPTZ NOT NULL,
     status             TEXT NOT NULL DEFAULT 'active'
 );
+ALTER TABLE public.truck_state ADD COLUMN IF NOT EXISTS total_capacity INT NOT NULL DEFAULT 12;
 CREATE INDEX IF NOT EXISTS idx_truck_state_hex ON public.truck_state(current_hex);
 
 CREATE TABLE IF NOT EXISTS public.truck_routes (
@@ -35,6 +37,18 @@ CREATE TABLE IF NOT EXISTS public.pickup_requests (
     assigned_truck_id  INT,
     created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
     assigned_at        TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS public.delivery_requests (
+    delivery_id        TEXT PRIMARY KEY,
+    lat                DOUBLE PRECISION NOT NULL,
+    lon                DOUBLE PRECISION NOT NULL,
+    size_units         INT NOT NULL,
+    status             TEXT NOT NULL DEFAULT 'pending',
+    assigned_truck_id  INT,
+    created_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
+    assigned_at        TIMESTAMPTZ,
+    completed_at       TIMESTAMPTZ
 );
 
 CREATE TABLE IF NOT EXISTS public.routing_decisions (

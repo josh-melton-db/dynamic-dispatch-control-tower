@@ -4,6 +4,8 @@
 
 # COMMAND ----------
 
+spark.sql("SELECT 1")
+
 dbutils.widgets.text("catalog", "demos")
 dbutils.widgets.text("schema", "dynamic_dispatch")
 

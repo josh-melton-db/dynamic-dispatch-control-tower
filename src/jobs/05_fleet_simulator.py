@@ -80,10 +80,39 @@ def pop_completed_stop(cur, truck_id: int, pickup_id: str | None):
     if pickup_id and head.get("stop_id") != pickup_id and head.get("pickup_id") != pickup_id:
         return
     new_route = route[1:]
+    stop_id = str(head.get("stop_id") or head.get("pickup_id"))
+    stop_type = head.get("stop_type", "pickup" if stop_id.startswith("PKG-") else "delivery")
+    size_units = int(head.get("size_units", 0))
     cur.execute(
         "UPDATE public.truck_routes SET route_array=%s::jsonb, version=version+1, updated_at=now() WHERE truck_id=%s",
         (json.dumps(new_route), truck_id),
     )
+    if stop_type == "delivery":
+        cur.execute(
+            """
+            UPDATE public.truck_state
+            SET remaining_capacity = LEAST(total_capacity, remaining_capacity + %s)
+            WHERE truck_id = %s
+            """,
+            (size_units, truck_id),
+        )
+        cur.execute(
+            "UPDATE public.delivery_requests SET status='completed', completed_at=now() WHERE delivery_id=%s",
+            (stop_id,),
+        )
+    else:
+        cur.execute(
+            """
+            UPDATE public.truck_state
+            SET remaining_capacity = GREATEST(0, remaining_capacity - %s)
+            WHERE truck_id = %s
+            """,
+            (size_units, truck_id),
+        )
+        cur.execute(
+            "UPDATE public.pickup_requests SET status='completed' WHERE pickup_id=%s",
+            (stop_id,),
+        )
 
 
 print(f"Starting simulator for up to {max_ticks} ticks -> {bronze_table}")

@@ -34,6 +34,17 @@ resources:
               lakebase_instance: ${var.lakebase_instance}
           environment_key: default
 
+        - task_key: initialize_routes
+          depends_on:
+            - task_key: seed_lakebase
+          notebook_task:
+            notebook_path: ../src/jobs/06_initialize_routes.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+              lakebase_instance: ${var.lakebase_instance}
+          environment_key: optimizer
+
       environments:
         - environment_key: default
           spec:
@@ -42,6 +53,16 @@ resources:
               - databricks-sdk>=0.114.0
               - psycopg2-binary
               - h3
+        - environment_key: optimizer
+          spec:
+            client: "2"
+            dependencies:
+              - databricks-sdk>=0.114.0
+              - psycopg2-binary
+              - h3
+              - ortools==9.14.6206
+              - numpy
+              - pandas
 
     dispatch_deploy_solver:
       name: "[${bundle.target}] Dispatch Deploy Solver"

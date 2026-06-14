@@ -26,8 +26,10 @@ dbutils.widgets.text("catalog", config.CATALOG)
 dbutils.widgets.text("schema", config.SCHEMA)
 dbutils.widgets.text("lakebase_instance", config.LAKEBASE_INSTANCE)
 dbutils.widgets.text("truck_count", str(config.DEMO_TRUCK_COUNT))
+dbutils.widgets.text("delivery_count", "220")
 
 truck_count = int(dbutils.widgets.get("truck_count"))
+delivery_count = int(dbutils.widgets.get("delivery_count"))
 state = prov.load_state()
 w = prov.client()
 token = prov.lakebase_token(w)
@@ -56,7 +58,9 @@ cur.execute(
 
 # Clear and reseed
 cur.execute("TRUNCATE public.routing_decisions RESTART IDENTITY CASCADE;")
-cur.execute("TRUNCATE public.pickup_requests, public.truck_routes, public.truck_locations, public.truck_state RESTART IDENTITY CASCADE;")
+cur.execute(
+    "TRUNCATE public.pickup_requests, public.delivery_requests, public.truck_routes, public.truck_locations, public.truck_state RESTART IDENTITY CASCADE;"
+)
 
 random.seed(42)
 shift_end = datetime.now(timezone.utc) + timedelta(hours=6)
@@ -65,31 +69,33 @@ for truck_id in range(1, truck_count + 1):
     lat = config.DEMO_CENTER_LAT + random.uniform(-0.06, 0.06)
     lon = config.DEMO_CENTER_LON + random.uniform(-0.08, 0.08)
     hex_id = lat_lon_to_hex(lat, lon)
-    capacity = random.choice([8, 10, 12, 15])
-    used = random.randint(0, 3)
-    remaining = max(0, capacity - used)
-
-    # Each truck starts with 2-4 delivery stops
-    n_stops = random.randint(2, 4)
-    route = []
-    for i in range(n_stops):
-        slat = lat + random.uniform(-0.03, 0.03)
-        slon = lon + random.uniform(-0.04, 0.04)
-        route.append({"stop_id": f"D-{truck_id}-{i}", "lat": slat, "lon": slon, "size_units": 1})
+    capacity = random.choice([10, 12, 15, 18])
 
     cur.execute(
         "INSERT INTO public.truck_locations (truck_id, lat, lon, heading, speed_mph, updated_at) VALUES (%s,%s,%s,%s,%s,now())",
         (truck_id, lat, lon, random.uniform(0, 360), 28.0),
     )
     cur.execute(
-        "INSERT INTO public.truck_state (truck_id, current_hex, remaining_capacity, shift_ends_at, status) VALUES (%s,%s,%s,%s,'active')",
-        (truck_id, hex_id, remaining, shift_end),
+        "INSERT INTO public.truck_state (truck_id, current_hex, total_capacity, remaining_capacity, shift_ends_at, status) VALUES (%s,%s,%s,%s,%s,'active')",
+        (truck_id, hex_id, capacity, capacity, shift_end),
     )
     cur.execute(
         "INSERT INTO public.truck_routes (truck_id, route_array, version, updated_at) VALUES (%s,%s::jsonb,1,now())",
-        (truck_id, json.dumps(route)),
+        (truck_id, json.dumps([])),
+    )
+
+for delivery_idx in range(1, delivery_count + 1):
+    lat = config.DEMO_CENTER_LAT + random.uniform(-0.075, 0.075)
+    lon = config.DEMO_CENTER_LON + random.uniform(-0.105, 0.105)
+    size_units = random.choice([1, 1, 1, 2, 2, 3])
+    cur.execute(
+        """
+        INSERT INTO public.delivery_requests (delivery_id, lat, lon, size_units, status)
+        VALUES (%s,%s,%s,%s,'pending')
+        """,
+        (f"D-{delivery_idx:04d}", lat, lon, size_units),
     )
 
 cur.close()
 conn.close()
-print(json.dumps({"seeded_trucks": truck_count, "solver_role": solver_role}, indent=2))
+print(json.dumps({"seeded_trucks": truck_count, "seeded_deliveries": delivery_count, "solver_role": solver_role}, indent=2))
