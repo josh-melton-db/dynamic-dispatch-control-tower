@@ -1,4 +1,4 @@
-"""Dispatch solver PyFunc — extends lakebase_serving_poc auth pattern."""
+"""Dispatch solver PyFunc — Lakebase-backed insertion heuristic."""
 from __future__ import annotations
 
 import json

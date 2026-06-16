@@ -1,4 +1,4 @@
-"""Lakebase connection helpers — extracted from lakebase_serving_poc/model.py."""
+"""Lakebase connection helpers with OAuth token refresh on reconnect."""
 from __future__ import annotations
 
 import os

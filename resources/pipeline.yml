@@ -17,4 +17,4 @@ resources:
         dispatch.lakebase_instance: ${var.lakebase_instance}
         dispatch.lakebase_db: databricks_postgres
         dispatch.lakebase_host: ${var.lakebase_host}
-        dispatch.workspace_host: https://fe-vm-vdm-classic-1rkyo7.cloud.databricks.com
+        dispatch.workspace_host: ${var.workspace_host}

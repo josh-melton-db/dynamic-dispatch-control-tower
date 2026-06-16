@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""Post-deploy workspace smoke tests (DEFAULT profile)."""
+"""Post-deploy workspace smoke tests.
+
+Uses your Databricks CLI profile and Lakebase instance from config/env.
+"""
 from __future__ import annotations
 
+import argparse
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -13,17 +18,31 @@ from databricks.sdk import WorkspaceClient
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.common import config
 
-LAKEBASE_HOST = "ep-morning-tree-d8xklub4.database.us-east-2.cloud.databricks.com"
 ENDPOINT = config.ENDPOINT_NAME
 
 
-def lakebase_conn(w: WorkspaceClient):
+def _resolve_lakebase_host(w: WorkspaceClient, explicit: str | None) -> str:
+    if explicit:
+        return explicit
+    env_host = os.environ.get("DISPATCH_LAKEBASE_HOST") or os.environ.get("LAKEBASE_HOST")
+    if env_host:
+        return env_host
+    inst = w.database.get_database_instance(name=config.LAKEBASE_INSTANCE)
+    host = inst.read_write_dns
+    if not host:
+        raise SystemExit(
+            "Lakebase host not set. Pass --lakebase-host or set DISPATCH_LAKEBASE_HOST / LAKEBASE_HOST."
+        )
+    return host
+
+
+def lakebase_conn(w: WorkspaceClient, host: str):
     token = w.database.generate_database_credential(
         instance_names=[config.LAKEBASE_INSTANCE]
     ).token
     user = w.current_user.me().user_name
     return psycopg2.connect(
-        host=LAKEBASE_HOST,
+        host=host,
         port=5432,
         dbname=config.LAKEBASE_DATABASE,
         user=user,
@@ -32,8 +51,8 @@ def lakebase_conn(w: WorkspaceClient):
     )
 
 
-def test_lakebase_seed(w: WorkspaceClient) -> None:
-    conn = lakebase_conn(w)
+def test_lakebase_seed(w: WorkspaceClient, host: str) -> None:
+    conn = lakebase_conn(w, host)
     cur = conn.cursor()
     cur.execute("SELECT COUNT(*) FROM public.truck_state WHERE status='active'")
     trucks = cur.fetchone()[0]
@@ -46,8 +65,8 @@ def test_lakebase_seed(w: WorkspaceClient) -> None:
     print(f"lakebase_seed: ok ({trucks} trucks, {routes} routes)")
 
 
-def _sample_truck_lat_lon(w: WorkspaceClient) -> tuple[float, float]:
-    conn = lakebase_conn(w)
+def _sample_truck_lat_lon(w: WorkspaceClient, host: str) -> tuple[float, float]:
+    conn = lakebase_conn(w, host)
     cur = conn.cursor()
     cur.execute(
         "SELECT l.lat, l.lon FROM public.truck_locations l "
@@ -60,8 +79,8 @@ def _sample_truck_lat_lon(w: WorkspaceClient) -> tuple[float, float]:
     return float(lat), float(lon)
 
 
-def test_solver_endpoint(w: WorkspaceClient) -> dict:
-    lat, lon = _sample_truck_lat_lon(w)
+def test_solver_endpoint(w: WorkspaceClient, host: str) -> dict:
+    lat, lon = _sample_truck_lat_lon(w, host)
     resp = w.serving_endpoints.query(
         name=ENDPOINT,
         dataframe_records=[
@@ -99,9 +118,27 @@ def test_bronze_table(w: WorkspaceClient) -> None:
 
 
 def main():
-    w = WorkspaceClient(profile="DEFAULT")
-    test_lakebase_seed(w)
-    assignment = test_solver_endpoint(w)
+    parser = argparse.ArgumentParser(description="Post-deploy smoke tests for dispatch accelerator")
+    parser.add_argument(
+        "--profile",
+        default=os.environ.get("DATABRICKS_CONFIG_PROFILE")
+        or os.environ.get("DATABRICKS_PROFILE"),
+        help="Databricks CLI profile (default: active CLI profile)",
+    )
+    parser.add_argument(
+        "--lakebase-host",
+        default=None,
+        help="Lakebase read-write DNS (default: DISPATCH_LAKEBASE_HOST / LAKEBASE_HOST / instance API)",
+    )
+    args = parser.parse_args()
+
+    w = WorkspaceClient(profile=args.profile) if args.profile else WorkspaceClient()
+    host = _resolve_lakebase_host(w, args.lakebase_host)
+    print(f"profile: {args.profile or '(default)'}")
+    print(f"lakebase_host: {host}")
+
+    test_lakebase_seed(w, host)
+    assignment = test_solver_endpoint(w, host)
     test_bronze_table(w)
     print(json.dumps({"e2e": "passed", "assignment": assignment}, indent=2))
 

@@ -6,7 +6,22 @@
 - CLI authenticated: `databricks auth login`
 - Python 3.11+ venv with `pip install -r requirements.txt`
 - Node 20+ for frontend build
-- Optional: `VITE_MAPBOX_TOKEN` for map tiles
+
+## Configure your workspace
+
+Before deploy, set Lakebase and workspace URLs for the telemetry pipeline. Either pass bundle variables at deploy time:
+
+```bash
+databricks bundle deploy \
+  --var lakebase_host=ep-YOUR_INSTANCE.database.REGION.cloud.databricks.com \
+  --var workspace_host=https://YOUR_WORKSPACE.cloud.databricks.com
+```
+
+Or add a gitignored `databricks.local.yml` that overrides `targets.dev.variables` (see [Databricks bundle overrides](https://docs.databricks.com/dev-tools/bundles/settings.html)).
+
+After `dispatch_setup`, copy `lakebase_host` from `.dispatch_state.json` if you provisioned a new instance.
+
+The map uses Carto basemap tiles via MapLibre (no API token required).
 
 ## 1. Deploy bundle resources
 
@@ -37,7 +52,7 @@ databricks bundle run dispatch_telemetry_pipeline   # if pipeline resource key m
 # Or start the pipeline from the workspace UI: "[dev] Dispatch Telemetry Pipeline"
 ```
 
-Set pipeline configuration `dispatch.lakebase_host` to the Lakebase DNS from `.dispatch_state.json`.
+Ensure pipeline configuration includes `dispatch.lakebase_host` and `dispatch.workspace_host` (set via bundle variables above).
 
 ## 5. Start fleet simulator
 
@@ -54,10 +69,10 @@ npm install
 npm run build
 databricks bundle deploy
 databricks bundle run dispatch_control_tower
-python scripts/grant_app_lakebase.py --app-name dispatch-tower-dev
+python scripts/grant_app_lakebase.py --app-name dispatch-control-tower
 ```
 
-Set `LAKEBASE_HOST` in `app.yaml` env to the Lakebase DNS host.
+`LAKEBASE_HOST` in `app.yaml` is optional — when unset, the app resolves the Lakebase DNS from the instance API.
 
 ## 7. Demo loop
 
@@ -75,6 +90,13 @@ curl http://localhost:8000/api/health          # local backend
 curl http://localhost:8000/api/state
 ```
 
+Post-deploy smoke test (parameterized — uses your CLI profile and Lakebase instance):
+
+```bash
+export DISPATCH_LAKEBASE_HOST=ep-YOUR_INSTANCE.database.REGION.cloud.databricks.com  # optional if API lookup works
+python scripts/e2e_workspace_test.py --profile YOUR_PROFILE
+```
+
 - [ ] Solver endpoint returns assignment JSON for a Denver-area pickup
 - [ ] `truck_routes.version` increments on successful commit
 - [ ] Bronze telemetry rows appear after simulator ticks
@@ -84,11 +106,13 @@ curl http://localhost:8000/api/state
 ## Cleanup
 
 - Stop simulator job and continuous pipeline
-- `lakebase_serving_poc/teardown.py` can remove the shared Lakebase instance if no longer needed
 - `databricks bundle destroy`
+
+## Bundle sync note
+
+`.databricksignore` excludes `README.md`, `RUNBOOK.md`, `architecture.md`, `tests/`, and `scripts/` from workspace sync — those files are for repo contributors only; deployed assets come from `src/` and `resources/`.
 
 ## Architecture notes
 
 - **Interactive path:** App → Model Serving → Lakebase `UPDATE` (sub-second)
 - **Telemetry path:** Simulator → bronze Delta → Lakeflow `@dp.foreach_batch_sink` → Lakebase (2–5s)
-- **POC preserved:** see `lakebase_serving_poc/PRESERVED.md`

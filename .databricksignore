@@ -1,11 +1,10 @@
 node_modules/
-lakebase_serving_poc/
 package.json
 package-lock.json
 src/app/frontend/
 tests/
 scripts/
 architecture.md
-requirements-discussion.md
 RUNBOOK.md
 README.md
+example/

@@ -1,0 +1,8 @@
+# Example local bundle overrides (copy to databricks.local.yml — gitignored).
+# See https://docs.databricks.com/dev-tools/bundles/settings.html
+
+targets:
+  dev:
+    variables:
+      lakebase_host: ep-YOUR_INSTANCE.database.REGION.cloud.databricks.com
+      workspace_host: https://YOUR_WORKSPACE.cloud.databricks.com

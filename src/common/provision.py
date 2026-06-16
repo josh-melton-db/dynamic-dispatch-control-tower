@@ -1,4 +1,4 @@
-"""Idempotent provisioning helpers — adapted from lakebase_serving_poc/lib.py."""
+"""Idempotent provisioning helpers for UC, Lakebase, and service principals."""
 from __future__ import annotations
 
 import json

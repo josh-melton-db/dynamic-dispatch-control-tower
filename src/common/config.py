@@ -8,8 +8,8 @@ CATALOG = os.environ.get("DISPATCH_CATALOG", "demos")
 SCHEMA = os.environ.get("DISPATCH_SCHEMA", "dynamic_dispatch")
 UC_SCHEMA_FQN = f"{CATALOG}.{SCHEMA}"
 
-# Lakebase (provisioned instance — reuse POC instance name if already provisioned)
-LAKEBASE_INSTANCE = os.environ.get("DISPATCH_LAKEBASE_INSTANCE", "solver-lakebase-poc")
+# Lakebase (provisioned instance name)
+LAKEBASE_INSTANCE = os.environ.get("DISPATCH_LAKEBASE_INSTANCE", "dispatch-lakebase")
 LAKEBASE_DATABASE = os.environ.get("DISPATCH_LAKEBASE_DB", "databricks_postgres")
 LAKEBASE_CAPACITY = os.environ.get("DISPATCH_LAKEBASE_CAPACITY", "CU_1")
 

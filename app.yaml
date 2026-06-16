@@ -14,10 +14,9 @@ env:
   - name: DISPATCH_SCHEMA
     value: "dynamic_dispatch"
   - name: DISPATCH_LAKEBASE_INSTANCE
-    value: "solver-lakebase-poc"
+    value: "dispatch-lakebase"
   - name: DISPATCH_ENDPOINT
     value: "dispatch-solver"
   - name: ALLOW_DEMO_FALLBACK
     value: "false"
-  - name: LAKEBASE_HOST
-    value: "ep-morning-tree-d8xklub4.database.us-east-2.cloud.databricks.com"
+  # LAKEBASE_HOST is optional — when unset, the app resolves read_write_dns from the Lakebase API.

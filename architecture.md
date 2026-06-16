@@ -107,7 +107,9 @@ Tables:
 - `pickup_requests` — interactive pickup work queued from the app
 - `routing_decisions` — append-only audit log of every solver assignment
 
-Both the App (reads + writes) and the PythonModel (reads only) connect via `psycopg2` using OAuth credentials issued by Databricks. These are **two separate identities**: the App connects as its **auto-provisioned Databricks App service principal**, while the serving endpoint connects as a **dedicated, manually-created service principal** (Model Serving does not pass through the invoking user's identity, and its per-version auto-SP isn't stable enough to hold a Postgres grant). Each must be granted its own Lakebase Postgres role — the App SP with read+write, the endpoint SP with read (+write if it owns the optimistic-lock `UPDATE`). See the validated pattern in [`lakebase_serving_poc/`](lakebase_serving_poc/README.md).
+Both the App (reads + writes) and the PythonModel (reads only) connect via `psycopg2` using OAuth credentials issued by Databricks. These are **two separate identities**: the App connects as its **auto-provisioned Databricks App service principal**, while the serving endpoint connects as a **dedicated, manually-created service principal** (Model Serving does not pass through the invoking user's identity, and its per-version auto-SP isn't stable enough to hold a Postgres grant). Each must be granted its own Lakebase Postgres role — the App SP with read+write, the endpoint SP with read (+write if it owns the optimistic-lock `UPDATE`).
+
+**Lakebase connectivity requirements:** a **stable service principal** granted a Lakebase Postgres role (with the `workspace-access` entitlement), **M2M credentials injected via secret-scoped env vars** for the solver endpoint, and **connection pooling in `load_context`** (cold connect ~157ms blows the budget; warmed queries are single-digit ms).
 
 ### 5. Model Serving Endpoint (custom MLflow PyFunc)
 
@@ -122,7 +124,7 @@ Both the App (reads + writes) and the PythonModel (reads only) connect via `psyc
 
 Target: ~150ms p50.
 
-**Validated:** the endpoint-to-Lakebase connection (identity, auth, live query) was proven end-to-end in [`lakebase_serving_poc/`](lakebase_serving_poc/README.md) — a deployed endpoint's `predict()` connected as its service principal and read `truck_state`. Non-negotiables that carry into this component: a **stable service principal** granted a Lakebase Postgres role (with the `workspace-access` entitlement), **M2M creds injected via secret-scoped env vars**, and **connection pooling in `load_context`** (cold connect ~157ms blows the budget; warmed queries are single-digit ms).
+The endpoint connects to Lakebase as its service principal and reads `truck_state` on each `predict()` call. Non-negotiables: **stable service principal** with Lakebase Postgres role, **M2M creds via secret-scoped env vars**, and **connection pooling in `load_context`**.
 
 ### 6. Databricks App (React + Deck.gl + FastAPI)
 
