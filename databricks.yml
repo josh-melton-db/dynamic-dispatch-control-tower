@@ -1,0 +1,50 @@
+bundle:
+  name: dynamic-dispatch
+
+sync:
+  include:
+    - dist/**
+  exclude:
+    - node_modules
+    - package.json
+    - package-lock.json
+    - src/app/frontend
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog for demo tables and model
+    default: demos
+  schema:
+    description: Schema for dispatch demo assets
+    default: dynamic_dispatch
+  lakebase_instance:
+    description: Lakebase provisioned instance name
+    default: dispatch-lakebase
+  endpoint_name:
+    description: Model Serving endpoint name
+    default: dispatch-solver
+  app_name:
+    description: Databricks App name (max 26 chars)
+    default: dispatch-control-tower
+  lakebase_host:
+    description: Lakebase read-write DNS hostname (required for telemetry pipeline sink)
+    default: ""
+  workspace_host:
+    description: Databricks workspace URL without trailing slash (required for telemetry pipeline Lakebase auth)
+    default: ""
+
+targets:
+  dev:
+    default: true
+    mode: development
+    # Workspace host and auth come from your CLI profile (`databricks auth login`).
+    # Override lakebase_host and workspace_host after provisioning Lakebase (see RUNBOOK.md).
+    variables:
+      catalog: demos
+      schema: dynamic_dispatch
+      lakebase_instance: dispatch-lakebase
+      endpoint_name: dispatch-solver
+      app_name: dispatch-control-tower

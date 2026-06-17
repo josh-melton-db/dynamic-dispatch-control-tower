@@ -1,0 +1,169 @@
+:root {
+  color-scheme: dark;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  background: #0b1020;
+  color: #e8edf8;
+}
+
+* { box-sizing: border-box; }
+body, html, #root { margin: 0; height: 100%; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  height: 100vh;
+}
+
+.sidebar {
+  padding: 1rem;
+  background: #121a2e;
+  border-right: 1px solid #24304d;
+  overflow: auto;
+}
+
+.map-wrap { position: relative; height: 100%; }
+
+h1 { font-size: 1.1rem; margin: 0 0 0.5rem; }
+.muted { color: #9aa8c7; font-size: 0.85rem; }
+.stat { font-size: 1.25rem; font-weight: 700; }
+.card {
+  background: #18233b;
+  border: 1px solid #2a3858;
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin-top: 0.75rem;
+}
+.summary-card {
+  display: grid;
+  gap: 0.35rem;
+}
+.card-heading {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+.badge { display: inline-block; padding: 0.1rem 0.4rem; border-radius: 4px; font-size: 0.75rem; }
+.badge.pending { background: #5c1d1d; }
+.badge.assigned { background: #1d5c34; }
+.badge.queued { background: #5c481d; }
+.badge.assigning { background: #1d3f5c; }
+.badge.failed { background: #6b1f2a; }
+button {
+  background: #3b6df6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 0.5rem 0.75rem;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.link-button,
+.small-button {
+  background: transparent;
+  border: 1px solid #33466d;
+  color: #c7d2fe;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.45rem;
+}
+
+.small-button.secondary {
+  color: #9aa8c7;
+}
+
+.route-card {
+  padding: 0;
+}
+
+.route-card .card-heading {
+  margin: 0;
+  padding: 0.75rem;
+}
+
+.route-row {
+  align-items: flex-start;
+  background: transparent;
+  border-radius: 0;
+  border-top: 1px solid #263554;
+  display: flex;
+  gap: 0.65rem;
+  padding: 0.7rem 0.75rem;
+  text-align: left;
+  width: 100%;
+}
+
+.route-row:hover,
+.route-row.selected {
+  background: #22304e;
+}
+
+.route-row.dimmed {
+  opacity: 0.5;
+}
+
+.route-dot {
+  border-radius: 999px;
+  flex: 0 0 auto;
+  height: 0.7rem;
+  margin-top: 0.2rem;
+  width: 0.7rem;
+}
+
+.route-main {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.stop-list {
+  color: #c6d3ee;
+  display: block;
+  font-size: 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.queue-row {
+  align-items: flex-start;
+  border-top: 1px solid #263554;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+  padding: 0.55rem 0;
+}
+
+.queue-row:first-of-type {
+  border-top: 0;
+}
+
+.queue-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.35rem;
+}
+
+.recent-row {
+  margin-top: 0.45rem;
+}
+
+.error-text {
+  color: #fca5a5;
+  font-size: 0.75rem;
+  margin-top: 0.2rem;
+  word-break: break-word;
+}
+
+.deck-tooltip {
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 8px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  color: #e8edf8;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.35;
+  padding: 0.5rem 0.6rem;
+}

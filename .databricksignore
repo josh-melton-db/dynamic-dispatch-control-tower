@@ -1,0 +1,10 @@
+node_modules/
+package.json
+package-lock.json
+src/app/frontend/
+tests/
+scripts/
+architecture.md
+RUNBOOK.md
+README.md
+example/

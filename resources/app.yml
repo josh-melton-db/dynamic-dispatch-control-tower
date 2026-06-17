@@ -1,0 +1,6 @@
+resources:
+  apps:
+    dispatch_control_tower:
+      name: ${var.app_name}
+      description: "Dynamic Dispatch Control Tower — live fleet map with drag-drop pickup routing"
+      source_code_path: ..

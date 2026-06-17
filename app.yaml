@@ -1,0 +1,22 @@
+command:
+  - "python"
+  - "-m"
+  - "uvicorn"
+  - "src.app.backend.main:app"
+  - "--host"
+  - "0.0.0.0"
+  - "--port"
+  - "8000"
+
+env:
+  - name: DISPATCH_CATALOG
+    value: "demos"
+  - name: DISPATCH_SCHEMA
+    value: "dynamic_dispatch"
+  - name: DISPATCH_LAKEBASE_INSTANCE
+    value: "dispatch-lakebase"
+  - name: DISPATCH_ENDPOINT
+    value: "dispatch-solver"
+  - name: ALLOW_DEMO_FALLBACK
+    value: "false"
+  # LAKEBASE_HOST is optional — when unset, the app resolves read_write_dns from the Lakebase API.

@@ -1,0 +1,20 @@
+resources:
+  pipelines:
+    dispatch_telemetry_pipeline:
+      name: "[${bundle.target}] Dispatch Telemetry Pipeline"
+      catalog: ${var.catalog}
+      schema: ${var.schema}
+      serverless: true
+      continuous: true
+      libraries:
+        - file:
+            path: ../src/pipeline/telemetry_pipeline.py
+        - file:
+            path: ../src/pipeline/lakebase_writer.py
+      configuration:
+        dispatch.catalog: ${var.catalog}
+        dispatch.schema: ${var.schema}
+        dispatch.lakebase_instance: ${var.lakebase_instance}
+        dispatch.lakebase_db: databricks_postgres
+        dispatch.lakebase_host: ${var.lakebase_host}
+        dispatch.workspace_host: ${var.workspace_host}
